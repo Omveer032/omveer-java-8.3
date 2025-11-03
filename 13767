@@ -1,0 +1,84 @@
+<%@ page import="java.sql.*,java.io.*" %>
+<%@ page import="jakarta.servlet.*,jakarta.servlet.http.*,jakarta.servlet.annotation.*" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.text.*" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Attendance Portal</title>
+</head>
+<body style="font-family: Arial; margin: 40px;">
+
+<%
+    // Check if this is a POST request for saving attendance
+    if ("POST".equalsIgnoreCase(request.getMethod())) {
+        String name = request.getParameter("student_name");
+        String rollNo = request.getParameter("roll_no");
+        String date = request.getParameter("date");
+        String status = request.getParameter("status");
+
+        Connection conn = null;
+        PreparedStatement ps = null;
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            conn = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/student_portal", 
+                "root",    // replace with your MySQL username
+                "password" // replace with your MySQL password
+            );
+
+            String sql = "INSERT INTO attendance (student_name, roll_no, date, status) VALUES (?, ?, ?, ?)";
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, name);
+            ps.setString(2, rollNo);
+            ps.setString(3, date);
+            ps.setString(4, status);
+
+            int result = ps.executeUpdate();
+            if (result > 0) {
+%>
+                <h2 style="color:green;">✅ Attendance recorded successfully!</h2>
+                <a href="index.jsp">Go Back</a>
+<%
+            } else {
+%>
+                <h3 style="color:red;">❌ Error while saving attendance!</h3>
+<%
+            }
+        } catch (Exception e) {
+            out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        } finally {
+            if (ps != null) ps.close();
+            if (conn != null) conn.close();
+        }
+    } else {
+%>
+
+    <h2>Mark Attendance</h2>
+    <form action="index.jsp" method="post">
+        <label>Student Name:</label><br>
+        <input type="text" name="student_name" required><br><br>
+
+        <label>Roll Number:</label><br>
+        <input type="text" name="roll_no" required><br><br>
+
+        <label>Date:</label><br>
+        <input type="date" name="date" required><br><br>
+
+        <label>Attendance:</label><br>
+        <input type="radio" name="status" value="Present" required> Present
+        <input type="radio" name="status" value="Absent" required> Absent
+        <br><br>
+
+        <input type="submit" value="Submit Attendance">
+    </form>
+
+<%
+    }
+%>
+
+</body>
+</html>
